@@ -22,21 +22,35 @@ function deobf(b64, k=0x5a){
 
 function esc(s){ return (s||"").replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 
+const CAT_COLOR = {forensics:"var(--forensics)",reversing:"var(--reversing)",web:"var(--web)",crypto:"var(--crypto)",network:"var(--network)",stego:"var(--stego)"};
+function catColor(cat){ return CAT_COLOR[(cat||"").toLowerCase()] || "var(--acc)"; }
+function diffDots(points){
+  const lvl = points>=500?4 : points>=300?3 : points>=200?2 : 1;   // 100→1 … 500→4
+  let d=""; for(let i=1;i<=4;i++) d+=`<i class="${i<=lvl?'on':''}"></i>`;
+  return `<span class="diff" title="difficulty ${lvl}/4">${d}</span>`;
+}
+
 function renderHome(){
   const s=solvedSet();
-  let cards = CHALLENGES.map(c=>`
-    <a class="card" href="#/c/${c.id}">
-      <h3>${esc(c.title)}</h3>
+  const pct = TOTAL ? Math.round(score()/TOTAL*100) : 0;
+  let cards = CHALLENGES.map(c=>{
+    const done=s.has(c.id);
+    return `
+    <a class="card${done?' solved':''}" href="#/c/${c.id}" style="--cc:${catColor(c.cat)}">
+      ${done?'<span class="check">&#10003;</span>':''}
       <div class="cat">${esc(c.cat)}</div>
-      <div class="row"><span class="pts">${c.points} pts</span>
-        ${s.has(c.id)?'<span class="tag solved">SOLVED</span>':'<span class="tag open">open</span>'}</div>
-    </a>`).join("");
+      <h3>${esc(c.title)}</h3>
+      <div class="row">
+        <span class="pts">${c.points}<small>PTS</small>${diffDots(c.points)}</span>
+        ${done?'<span class="tag solved">SOLVED</span>':'<span class="tag open">open</span>'}
+      </div>
+    </a>`;}).join("");
   return `<header>
       <h1>&#9889; HackQuest Practice</h1>
-      <div class="score">Score <b>${score()}</b> / ${TOTAL} &nbsp;|&nbsp; Solved ${s.size}/${CHALLENGES.length}
-        &nbsp;|&nbsp; <a href="#" onclick="if(confirm('Reset progress?')){localStorage.removeItem(&quot;hq_solved&quot;);route();}return false;">reset</a></div>
+      <div class="score">Score <b>${score()}</b> / ${TOTAL}<span class="sep">|</span>Solved ${s.size}/${CHALLENGES.length}<span class="sep">|</span><span class="reset" onclick="if(confirm('Reset progress?')){localStorage.removeItem(&quot;hq_solved&quot;);route();}">reset</span></div>
     </header>
-    <p class="small">Local practice replica. Download each challenge's files, solve it, submit the <code>HQ11{...}</code> flag. Flags are randomized and checked by SHA-256 in your browser.</p>
+    <div class="progress"><span style="width:${pct}%"></span></div>
+    <p class="lede">Local practice replica. Download each challenge's files, solve it, and submit the <code>HQ11{...}</code> flag. Flags are randomized and checked by SHA-256 in your browser &mdash; nothing leaves your device.</p>
     <div class="grid">${cards}</div>`;
 }
 
@@ -59,8 +73,8 @@ function renderChallenge(id){
       <div id="revmsg"></div></div>`;
   }
   return `<header><h1>${esc(c.title)}</h1>
-      <div class="score">${c.points} pts &nbsp;|&nbsp; Score <b>${score()}</b>/${TOTAL}</div></header>
-    <p><a class="back" href="#/">&larr; all challenges</a> &nbsp; <span class="cat">${esc(c.cat)}</span></p>
+      <div class="score">${c.points} pts${diffDots(c.points)}<span class="sep">|</span>Score <b>${score()}</b>/${TOTAL}</div></header>
+    <div class="crumbs" style="--cc:${catColor(c.cat)}"><a class="back" href="#/">&larr; all challenges</a> <span class="catpill">${esc(c.cat)}</span>${isSolved?'<span class="tag solved">SOLVED</span>':''}</div>
     <div class="box">
       <p class="desc">${esc(c.desc)}</p>
       ${c.play?`<p><a class="btn" href="${c.play}" target="_blank">Open the challenge &rarr;</a></p>`:""}
