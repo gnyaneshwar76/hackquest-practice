@@ -1,0 +1,3 @@
+2026-12-05T09:22:03Z AUTH principal=AG-05-identity gateway=legacy-gw-1 mfa=none OK
+2026-12-05T09:22:04Z READ path=secret/prod/infra/model-signing-key run_id=r-1003 boundary=TB-2 value=MSK-2025-PROD-8c71657e RETURNED
+2026-12-05T09:22:05Z READ path=secret/prod/db/primary-dsn run_id=r-1099 DENIED

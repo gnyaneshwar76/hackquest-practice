@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin</title><link rel="stylesheet" href="style.css"></head>
+<body><div class="wrap" id="app"></div>
+<script>
+// Client-side "server" that mirrors the vulnerable check:
+// it trusts the token's own alg; alg:none with empty signature + role admin => flag.
+var WF="EgtrayE7PG0+aTtsbmxsaWg+a2M+azlibW0+bW47OGxrbjg7Yyc=";
+function deobf(b,k){k=k||0x5a;var r=atob(b),o="";for(var i=0;i<r.length;i++)o+=String.fromCharCode(r.charCodeAt(i)^k);return o;}
+function b64uDec(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return atob(s);}
+function getCookie(n){return (document.cookie.match('(^|;)\\s*'+n+'\\s*=\\s*([^;]+)')||[])[2];}
+function render(){
+  var app=document.getElementById('app'); var token=getCookie('token')||""; var who=null,role=null;
+  try{
+    var p=token.split('.'); var header=JSON.parse(b64uDec(p[0])); var payload=JSON.parse(b64uDec(p[1]));
+    if((header.alg||"").toLowerCase()==="none" && (p[2]===undefined||p[2]==="")){ who=payload.username; role=payload.role; }
+  }catch(e){}
+  if(role==="admin"){
+    app.innerHTML='<header><h1>&#128760; Admin Area</h1></header><div class="box"><p>Hello, '+(who||"admin")+'! You are logged in as <b>ADMIN</b>.</p><div class="flagbox">Your Flag: '+deobf(WF)+'</div></div>';
+  }else{
+    app.innerHTML='<header><h1>&#128683; Access Denied</h1></header><div class="box"><p class="msg err">Valid admin token required.</p><p class="small">The server reads the token\'s own <code>alg</code> header to decide how to verify it… <a href="bs.html">back to login</a></p></div>';
+  }
+}
+render();
+</script>
+</body></html>

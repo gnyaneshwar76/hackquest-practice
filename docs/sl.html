@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spin Your Luck</title><link rel="stylesheet" href="style.css"></head>
+<body><div class="wrap">
+<header><h1>&#127920; Spin Your Luck</h1></header>
+<div class="box" style="text-align:center">
+  <p id="result" class="small">Spin the wheel for a prize. The GRAND JACKPOT is... elusive.</p>
+  <button onclick="spin()">SPIN</button>
+  <div id="flag"></div>
+</div>
+<p class="small">Everything the wheel needs is on this page. Dev tools are your friend.</p>
+<script>
+var WF="EgtrayE5Ym48O29qbmhsbT48P2g7bmk7OGI8Yjg4PztqOGM7byc=";
+function deobf(b,k){k=k||0x5a;var r=atob(b),o="";for(var i=0;i<r.length;i++)o+=String.fromCharCode(r.charCodeAt(i)^k);return o;}
+// Rigged wheel, fully client-side (the whole point)
+window.WHEEL_CONFIG = { jackpotEnabled: false, nearMissProbability: 0.85 };
+window.WHEEL_SEGMENTS = [
+  {label:"10 pts",   isJackpot:false, weight:40},
+  {label:"50 pts",   isJackpot:false, weight:25},
+  {label:"Try again",isJackpot:false, weight:30},
+  {label:"JACKPOT",  isJackpot:true,  weight:1},
+];
+function pick(){
+  var segs=window.WHEEL_SEGMENTS.filter(s=>s.isJackpot?window.WHEEL_CONFIG.jackpotEnabled:true);
+  if(!window.WHEEL_CONFIG.jackpotEnabled || Math.random()<window.WHEEL_CONFIG.nearMissProbability){
+    var nj=segs.filter(s=>!s.isJackpot); return nj[Math.floor(Math.random()*nj.length)];
+  }
+  var tot=segs.reduce((a,s)=>a+s.weight,0), r=Math.random()*tot;
+  for(var i=0;i<segs.length;i++){ r-=segs[i].weight; if(r<=0) return segs[i]; }
+  return segs[0];
+}
+function spin(){
+  var s=pick();
+  document.getElementById('result').textContent="Landed on: "+s.label;
+  // client-side "verification": jackpot segment claims the prize
+  if(s.isJackpot && s.label==="JACKPOT"){
+    document.getElementById('flag').innerHTML='<div class="flagbox">Your Flag: '+deobf(WF)+'</div>';
+  }
+}
+</script>
+</div></body></html>

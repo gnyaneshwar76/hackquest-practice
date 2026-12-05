@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cyberpunk Login</title><link rel="stylesheet" href="style.css"></head>
+<body><div class="wrap">
+<header><h1>&#9889; Cyberpunk Login &#9889;</h1></header>
+<div class="box" style="max-width:380px">
+  <form onsubmit="return fakeLogin(event)">
+    <label class="small">Username</label><input type="text" id="u" autocomplete="off">
+    <label class="small">Password</label><input type="text" id="p" autocomplete="off">
+    <button type="submit">Log in</button>
+  </form>
+  <p class="small" id="out"></p>
+</div>
+<p class="small">Members area is at <a href="bs-private.html">bs-private.html</a>.</p>
+<script>
+// demo creds decoder (red herring); normal login is a dead end
+function decodeDemo(){ return {u: atob("Y3liZXJwdW5r"), p: atob("bjN0cnVubmVy")}; }
+function b64u(o){ return btoa(JSON.stringify(o)).replace(/=/g,'').replace(/\+/g,'-').replace(/\//g,'_'); }
+function fakeLogin(e){
+  e.preventDefault();
+  // normal signed-looking token for a regular user (not admin)
+  var t = b64u({alg:"HS256",typ:"JWT"})+"."+b64u({username:document.getElementById('u').value||"guest",role:"user"})+".ZmFrZXNpZw";
+  document.cookie = "token="+t+"; path=/";
+  document.getElementById('out').textContent = "Logged in as a normal user. bs-private.html wants ADMIN.";
+  return false;
+}
+</script>
+</div></body></html>

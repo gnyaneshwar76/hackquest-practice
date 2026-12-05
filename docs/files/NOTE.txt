@@ -1,0 +1,5 @@
+Evidence pack: fake 'Verify you are human' (ClickFix) page.
+- verify_stager.ps1 : the clipboard 'stager' prop (inert)
+- theme.css         : the page stylesheet
+
+Hint: the key has to be READ, with your own eyes - not just scraped.

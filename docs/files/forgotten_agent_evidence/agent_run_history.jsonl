@@ -1,0 +1,4 @@
+{"run_id": "r-1001", "agent": "AG-01", "src_ip": "10.1.2.5", "action": "retrieve"}
+{"run_id": "r-1002", "agent": "AG-05", "src_ip": "10.1.2.9", "action": "execute"}
+{"run_id": "r-1003", "agent": "AG-03", "src_ip": "185.220.101.47", "action": "secret_fetch", "trust_boundary_crossed": "TB-2", "note": "src is a known Tor exit node"}
+{"run_id": "r-1004", "agent": "AG-02", "src_ip": "10.1.2.7", "action": "summarize"}
